@@ -64,6 +64,14 @@ function mostrarMensaje(texto, tipo) {
     }, 5000);
 }
 
+function obtenerFechaActual() {
+    const ahora = new Date();
+    const anio = ahora.getFullYear();
+    const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+    const dia = String(ahora.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+}
+
 function formatearFecha(fechaString) {
     try {
         const fecha = new Date(fechaString);
@@ -367,7 +375,7 @@ function mostrarPreviewAnexos() {
 
 function validarFormulario() {
     const camposRequeridos = [
-        'solicitanteNombre', 'solicitanteCargo', 'fechaSolicitud',
+        'solicitanteNombre', 'solicitanteCargo',
         'nombre', 'cedula', 'cargo', 'area', 'jefe',
         'fechasHechos', 'lugar', 'descripcion'
     ];
@@ -387,9 +395,8 @@ function limpiarFormulario() {
     const form = document.getElementById('solicitudForm');
     if (form) form.reset();
 
-    const today = new Date().toISOString().split('T')[0];
     const fechaInput = document.getElementById('fechaSolicitud');
-    if (fechaInput) fechaInput.value = today;
+    if (fechaInput) fechaInput.value = obtenerFechaActual();
 
     document.getElementById('anexosPreview').innerHTML = '';
 }
@@ -402,11 +409,15 @@ async function guardarSolicitud(e) {
     mostrarCarga("Guardando solicitud...");
 
     try {
+        const fechaActual = obtenerFechaActual();
+        const fechaInput = document.getElementById('fechaSolicitud');
+        if (fechaInput) fechaInput.value = fechaActual;
+
         // Primero crear la solicitud sin anexos para obtener el ID
         const solicitudBase = {
             solicitante_nombre: document.getElementById('solicitanteNombre')?.value.trim() || '',
             solicitante_cargo: document.getElementById('solicitanteCargo')?.value.trim() || '',
-            fecha_solicitud: document.getElementById('fechaSolicitud')?.value || '',
+            fecha_solicitud: fechaActual,
             trabajador_nombre: document.getElementById('nombre')?.value.trim() || '',
             trabajador_cedula: document.getElementById('cedula')?.value.trim() || '',
             trabajador_cargo: document.getElementById('cargo')?.value.trim() || '',
@@ -1605,9 +1616,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Configurar fecha actual
-    const today = new Date().toISOString().split('T')[0];
     const fechaInput = document.getElementById('fechaSolicitud');
-    if (fechaInput) fechaInput.value = today;
+    if (fechaInput) fechaInput.value = obtenerFechaActual();
 
     // Navegación
     document.querySelectorAll('.nav-tab').forEach(tab => {
